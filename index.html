@@ -241,6 +241,13 @@ main{max-width:960px;margin:0 auto;padding:24px 16px}
 .wrong-it:first-of-type{border-top:none}
 .wrong-it span{color:var(--t2);text-align:right}
 .fc-wrongbtn{margin-left:12px;padding:4px 10px;font-size:12px;vertical-align:middle}
+.dash-set{margin-top:22px;background:var(--card);border:1px solid var(--bd);border-radius:var(--r);padding:12px 16px}
+.dash-set summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--t1);list-style:none}
+.dash-set summary::-webkit-details-marker{display:none}
+.dash-set summary::after{content:'\25BE';float:right;color:var(--t3)}
+.dash-set[open] summary::after{content:'\25B4'}
+.dash-set summary span{font-weight:400;font-size:12px;color:var(--t3);margin-left:6px}
+.dash-set .vbox{background:var(--bg)}
 /* ── Grammatik ── */
 .gr-list{display:flex;flex-direction:column;gap:8px}
 .gr-item{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border:1px solid var(--bd);border-radius:var(--r);padding:13px 16px;font-family:inherit;color:var(--t1);cursor:pointer;transition:all .18s}
@@ -333,17 +340,14 @@ main{max-width:960px;margin:0 auto;padding:24px 16px}
   <div class="sgrid" id="d-stats"></div>
   <div class="lbl">Fortschritt nach Kategorie</div>
   <div class="clist" id="d-cats"></div>
-  <button class="btn-start" id="go-fc">&#9654; Karteikarten lernen</button>
-  <div class="cta2">
-    <button class="btn-g" id="go-desc">&#128483;&#65039; Beschreiben</button>
-    <button class="btn-g" id="go-wr">&#9999;&#65039; Schreiben</button>
-  </div>
-  <button class="btn-g gr-dash" id="go-gr">&#128208; Grammatik f&uuml;rs Sprechen</button>
-  <div class="lbl" style="margin-top:24px">&#128266; Vorlese-Stimme</div>
-  <div class="vbox" id="voice-box"></div>
-  <div class="lbl" id="set-lbl" style="margin-top:24px">&#9881;&#65039; Einstellungen</div>
-  <div class="vbox" id="set-box"></div>
-  <div class="syncst" id="sync-st"></div>
+  <details class="dash-set" id="dash-set">
+    <summary>&#9881;&#65039; Einstellungen <span>Vorlese-Stimme, Feedback</span></summary>
+    <div class="lbl" style="margin-top:16px">&#128266; Vorlese-Stimme</div>
+    <div class="vbox" id="voice-box"></div>
+    <div id="set-lbl" style="height:14px"></div>
+    <div class="vbox" id="set-box"></div>
+    <div class="syncst" id="sync-st"></div>
+  </details>
   <div class="verbox" id="ver-box"></div>
 </div>
 <div id="tab-fc" class="tab">
@@ -1177,10 +1181,11 @@ function goTo(t){
   if(t==='dash')renderDash();if(t==='fc'){if(!fcDeck.length||fcView>=fcDeck.length)initFC();else renderFC()}if(t==='desc')initDS();if(t==='br')renderBR();if(t==='gr')initGR();
 }
 g('nav').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(b)goTo(b.dataset.t)});
-g('go-fc').onclick=()=>goTo('fc');
-g('go-desc').onclick=()=>goTo('desc');
-g('go-wr').onclick=()=>{setFcSub('tr');if(g('fc-dir').value==='en')g('fc-dir').value='de';goTo('fc')};
-g('go-gr').onclick=()=>goTo('gr');
+const onBtn=(id,f)=>{const e=g(id);if(e)e.onclick=f};
+onBtn('go-fc',()=>goTo('fc'));
+onBtn('go-desc',()=>goTo('desc'));
+onBtn('go-wr',()=>{setFcSub('tr');if(g('fc-dir').value==='en')g('fc-dir').value='de';goTo('fc')});
+onBtn('go-gr',()=>goTo('gr'));
 g('btn-reset').onclick=()=>{if(confirm('Fortschritt zur\u00fccksetzen?')){P={};markReset();save();renderBR();renderDash()}};
 g('br-q').oninput=renderBR;
 g('br-cat').onchange=renderBR;
@@ -2754,8 +2759,8 @@ function renderSettings(){
 
 // ── VERSION & UPDATES ──
 // APP_VERSION/APP_NOTES setzt tools/release.py bei jeder Veroeffentlichung; version.json im Repo enthaelt die neueste Version.
-const APP_VERSION='2026-11-29T13:06:07Z';
-const APP_NOTES="Neuer Knopf neben Richtig/Falsch: falsche Wörter jederzeit sofort nochmal üben.";
+const APP_VERSION='2026-11-29T13:09:10Z';
+const APP_NOTES="Übersicht aufgeräumt: Start-Knöpfe entfernt, Stimme und Feedback unter „Einstellungen“ eingeklappt.";
 let updInfo=null,updTimer=null;
 function fmtVer(v){try{return new Date(v).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})+' Uhr'}catch(e){return v}}
 function renderVer(msg){
