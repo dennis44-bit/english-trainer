@@ -236,6 +236,10 @@ main{max-width:960px;margin:0 auto;padding:24px 16px}
 .ver-new{margin-top:10px;text-align:center;color:var(--ac);font-weight:600}
 .ver-new .wr-check{padding:6px 14px;font-size:12px;margin-left:8px}
 .ver-notes{margin-top:8px;text-align:center;line-height:1.5}
+.wrong-list{max-width:480px;margin:18px auto 0;text-align:left;background:var(--card);border:1px solid var(--bd);border-radius:var(--r);padding:14px 16px}
+.wrong-it{display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:6px 0;border-top:1px solid var(--bd)}
+.wrong-it:first-of-type{border-top:none}
+.wrong-it span{color:var(--t2);text-align:right}
 /* ── Grammatik ── */
 .gr-list{display:flex;flex-direction:column;gap:8px}
 .gr-item{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border:1px solid var(--bd);border-radius:var(--r);padding:13px 16px;font-family:inherit;color:var(--t1);cursor:pointer;transition:all .18s}
@@ -357,7 +361,7 @@ main{max-width:960px;margin:0 auto;padding:24px 16px}
       <option value="due">F&auml;llige Karten</option>
       <option value="all">Alle Karten</option>
       <option value="new">Nur Neue</option>
-      <option value="weak">Schwache Karten</option>
+      <option value="weak">Falsch beantwortete (alle bisher)</option>
     </select>
     <button class="btn-g" id="btn-reload-fc">&#8635; Neu laden</button>
   </div>
@@ -1227,6 +1231,7 @@ function initFC(){
   fcDeck=shuf(pool);fcIdx=0;fcView=0;fcLog=[];fcFlipped=false;fcTot=fcDeck.length;fcDone=0;
   renderFC();
 }
+function startFcWith(cards){fcDeck=shuf(cards);fcIdx=0;fcView=0;fcLog=[];fcFlipped=false;fcTot=fcDeck.length;fcDone=0;renderFC();try{window.scrollTo(0,0)}catch(e){}}
 function setFcSub(s){
   {const dsel=g('fc-dir');if(dsel&&dsel.selectedIndex<0)dsel.value='de';}
   fcSub=s;
@@ -1248,8 +1253,15 @@ function renderFC(){
   }
   if(fcView>=fcDeck.length){
     const wl=fcLog.filter(l=>l&&l.sub!=='flip'),ok=wl.filter(l=>l.res!=='no').length;
-    el.innerHTML=`<div class="done"><div class="done-ic">\u{1F389}</div><div class="done-ti">Session abgeschlossen!</div><div class="done-su">${fcTot} Karten bearbeitet${wl.length?` · ${Math.round(ok/wl.length*100)}% richtig geschrieben`:''} – sehr gut!<br>Mit „← Zurück“ kannst du dir die Karten nochmal anschauen.</div><button class="btn-g" id="btn-again-fc">Nochmal starten</button></div>`;
+    const wrong=fcDeck.filter((w,i)=>fcLog[i]&&fcLog[i].r==='again');
+    const S0=w=>fcSides(w);
+    el.innerHTML=`<div class="done"><div class="done-ic">${wrong.length?'\u{1F4AA}':'\u{1F389}'}</div><div class="done-ti">Session abgeschlossen!</div><div class="done-su">${fcTot} Karten bearbeitet${wl.length?` \u00b7 ${Math.round(ok/wl.length*100)}% richtig geschrieben`:''}${wrong.length?` \u00b7 ${wrong.length} falsch`:' \u2013 alles richtig!'}</div>
+      ${wrong.length?`<div class="wrong-list"><div class="lbl" style="margin-bottom:8px">Diese hattest du falsch</div>${wrong.map(w=>`<div class="wrong-it"><b>${esc(S0(w).front)}</b><span>${esc(S0(w).back)}</span></div>`).join('')}</div>
+      <button class="btn-start" id="btn-wrong-fc" style="max-width:420px;margin:16px auto 10px">\u{1F501} Die ${wrong.length} falschen nochmal \u00fcben</button>`:''}
+      <div class="dsbtns" style="justify-content:center"><button class="btn-g" id="btn-again-fc">Neue Runde starten</button></div>
+      <div class="done-su" style="margin-top:10px;font-size:12px">Mit \u201e\u2190 Zur\u00fcck\u201c kannst du dir alle Karten dieser Runde nochmal anschauen.</div></div>`;
     g('btn-again-fc').onclick=initFC;
+    if(g('btn-wrong-fc'))g('btn-wrong-fc').onclick=()=>startFcWith(wrong);
     updFCP();renderDash();return;
   }
   const w=fcDeck[fcView];
@@ -2739,8 +2751,8 @@ function renderSettings(){
 
 // ── VERSION & UPDATES ──
 // APP_VERSION/APP_NOTES setzt tools/release.py bei jeder Veroeffentlichung; version.json im Repo enthaelt die neueste Version.
-const APP_VERSION='2026-11-28T11:56:07Z';
-const APP_NOTES="Feedback-Ziel akzeptiert jetzt auch neue Claude-Projekt-Links (claude.ai/code/project/…).";
+const APP_VERSION='2026-11-29T13:03:26Z';
+const APP_NOTES="Am Ende jeder Kartei-Runde: Liste der falschen Wörter und Knopf, um genau die nochmal zu üben.";
 let updInfo=null,updTimer=null;
 function fmtVer(v){try{return new Date(v).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})+' Uhr'}catch(e){return v}}
 function renderVer(msg){
