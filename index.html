@@ -240,6 +240,7 @@ main{max-width:960px;margin:0 auto;padding:24px 16px}
 .wrong-it{display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:6px 0;border-top:1px solid var(--bd)}
 .wrong-it:first-of-type{border-top:none}
 .wrong-it span{color:var(--t2);text-align:right}
+.fc-wrongbtn{margin-left:12px;padding:4px 10px;font-size:12px;vertical-align:middle}
 /* ── Grammatik ── */
 .gr-list{display:flex;flex-direction:column;gap:8px}
 .gr-item{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border:1px solid var(--bd);border-radius:var(--r);padding:13px 16px;font-family:inherit;color:var(--t1);cursor:pointer;transition:all .18s}
@@ -1438,7 +1439,9 @@ function updFCP(){
   g('fc-bar').style.width=pct+'%';g('fc-pct').textContent=pct+'%';
   const wl=fcLog.filter(l=>l&&l.sub!=='flip'),ok=wl.filter(l=>l.res!=='no').length;
   const sc=g('fc-score');
-  if(wl.length||fcSub!=='flip'){sc.style.display='';sc.innerHTML=`✅ Richtig: <strong>${ok}</strong> &nbsp;&middot;&nbsp; ❌ Falsch: <strong>${wl.length-ok}</strong>`}
+  const wrongNow=fcDeck.filter((w,i)=>fcLog[i]&&fcLog[i].r==='again');
+  if(wl.length||fcSub!=='flip'||wrongNow.length){sc.style.display='';sc.innerHTML=`✅ Richtig: <strong>${ok}</strong> &nbsp;&middot;&nbsp; ❌ Falsch: <strong>${wl.length-ok}</strong>${wrongNow.length&&fcView<fcDeck.length?` <button class="btn-g fc-wrongbtn" id="fc-wrongnow">\u{1F501} Falsche jetzt \u00fcben (${wrongNow.length})</button>`:''}`;
+    if(g('fc-wrongnow'))g('fc-wrongnow').onclick=()=>{if(confirm('Aktuelle Runde beenden und die '+wrongNow.length+' falschen Karten jetzt \u00fcben?'))startFcWith(wrongNow)};}
   else sc.style.display='none';
   const nv=g('fc-nav');
   if(!fcDeck.length){nv.style.display='none';return}
@@ -2751,8 +2754,8 @@ function renderSettings(){
 
 // ── VERSION & UPDATES ──
 // APP_VERSION/APP_NOTES setzt tools/release.py bei jeder Veroeffentlichung; version.json im Repo enthaelt die neueste Version.
-const APP_VERSION='2026-11-29T13:03:26Z';
-const APP_NOTES="Am Ende jeder Kartei-Runde: Liste der falschen Wörter und Knopf, um genau die nochmal zu üben.";
+const APP_VERSION='2026-11-29T13:06:07Z';
+const APP_NOTES="Neuer Knopf neben Richtig/Falsch: falsche Wörter jederzeit sofort nochmal üben.";
 let updInfo=null,updTimer=null;
 function fmtVer(v){try{return new Date(v).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})+' Uhr'}catch(e){return v}}
 function renderVer(msg){
