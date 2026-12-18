@@ -1280,7 +1280,7 @@ const CATL={
   st:'Small Talk',adj:'Adjektive',kom:'Kommunikation',
   zt:'Zeit & H\u00e4ufigkeit',fq:'Fragen & Verst\u00e4ndnis',
   gf:'Gef\u00fchle',arb:'Arbeit & Business',
-  nomen:'Wichtige Nomen',haus:'Haushalt & Wohnung',ding:'Gegenst\u00e4nde: Auto, drau\u00dfen, Werkzeug'
+  nomen:'Wichtige Nomen',haus:'Haus, K\u00fcche & Garten',ding:'Gegenst\u00e4nde: Auto, drau\u00dfen, Werkzeug'
 };
 
 // ── PROGRESS ──
@@ -2925,8 +2925,8 @@ function renderSettings(){
 
 // ── VERSION & UPDATES ──
 // APP_VERSION/APP_NOTES setzt tools/release.py bei jeder Veroeffentlichung; version.json im Repo enthaelt die neueste Version.
-const APP_VERSION='2026-12-18T16:50:30Z';
-const APP_NOTES="163 neue Vokabeln: Haushalt & Wohnung sowie Gegenstände (Auto, draußen, Werkzeug).";
+const APP_VERSION='2026-12-18T16:52:49Z';
+const APP_NOTES="163 neue Vokabeln: Haus, Küche & Garten sowie Gegenstände (Auto, draußen, Werkzeug).";
 let updInfo=null,updTimer=null;
 function fmtVer(v){try{return new Date(v).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})+' Uhr'}catch(e){return v}}
 function renderVer(msg){
